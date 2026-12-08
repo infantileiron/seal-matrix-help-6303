@@ -27,6 +27,18 @@ class Store:
                 for statement in SCHEMA.split(";"):
                     if statement.strip():
                         db.execute(statement)
+                if version == 1:
+                    # Regression sampling needs the exact wording that was opened.
+                    db.execute("ALTER TABLE impressions RENAME TO impressions_legacy")
+                    db.execute(
+                        "CREATE TABLE impressions ("
+                        "id TEXT PRIMARY KEY, actor TEXT NOT NULL, generation INTEGER NOT NULL, "
+                        "ids TEXT NOT NULL, query TEXT NOT NULL DEFAULT '{}', "
+                        "created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)")
+                    db.execute(
+                        "INSERT INTO impressions(id,actor,generation,ids,query,created) "
+                        "SELECT id,actor,generation,ids,'{}',created FROM impressions_legacy")
+                    db.execute("DROP TABLE impressions_legacy")
                 db.execute(f"PRAGMA user_version={VERSION}")
 
     @contextmanager

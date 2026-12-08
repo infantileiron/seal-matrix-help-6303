@@ -1,8 +1,8 @@
-from app import deltas, feedback, inventory, journal, observability, policies, release_checks, releases
+from app import deltas, feedback, inventory, journal, observability, policies, regression, release_checks, releases
 from app.access import Actor
 from app.db import Store
 from app.domain.contracts import COMMANDS, DEMOS, OTHER_POLICY, POLICY, PROFILE, RECORDS
-from app.errors import BusinessError
+from app.errors import BusinessError, Missing
 from app.jsoncodec import integer, object_value
 import platform
 from app.mutations import operate
@@ -48,13 +48,26 @@ class CatalogService:
         with self.store.transaction(write=observe) as db:
             result = live_search(db, query, actor)
             if observe:
-                result["impression_id"] = feedback.expose(db, actor.name, result["generation"], result)
+                result["impression_id"] = feedback.expose(db, actor.name, result["generation"], result, query)
             return result
 
     def preview(self, actor, payload):
         actor.require("preview")
         with self.store.transaction() as db:
             return release_checks.preview(db, actor, payload)
+
+    def regression(self, actor):
+        """上线前回归：回读每条点开过答复的问法，对比线上旧版与当前草稿。"""
+        actor.require("preview")
+        with self.store.transaction() as db:
+            current = releases.active(db)
+            if current is None:
+                raise Missing("Publish a catalog before running regression")
+            rows, _, _ = release_checks._snapshot(db)
+            previous = releases.checked_snapshot(db, current)
+            return regression.run(
+                db, current, [body for _, _, body in previous], rows,
+                policies.get(db, current["revision"]))
 
     def deltas(self, actor, after=0, ceiling=None, limit=25):
         actor.require("preview")

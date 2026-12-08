@@ -62,7 +62,8 @@
       "paths": [
         "app/policies.py",
         "app/release_checks.py",
-        "app/mutations.py"
+        "app/mutations.py",
+        "app/regression.py"
       ],
       "tests": [
         "tests/test_policy.py::PolicyTests.test_preview_can_be_compared_with_measured_live_state",
@@ -73,6 +74,12 @@
         "tests/test_policy.py::PolicyTests.test_preview_checksum_binds_example_set_and_publishes_matching_case",
         "tests/test_policy.py::PolicyTests.test_strict_example_checked_before_release",
         "tests/test_policy.py::PolicyTests.test_workflow_cannot_accidentally_promote_a_pending_draft",
+        "tests/test_regression.py::RegressionTests.test_acknowledged_part_swap_passes_and_answers_the_new_part",
+        "tests/test_regression.py::RegressionTests.test_part_swap_without_deprecation_wording_is_blocked",
+        "tests/test_regression.py::RegressionTests.test_repointed_credential_is_blocked",
+        "tests/test_regression.py::RegressionTests.test_new_unanswered_query_is_blocked",
+        "tests/test_regression.py::RegressionTests.test_late_opened_query_after_preview_changes_signature_and_blocks_stale_publish",
+        "tests/test_replacement.py::ReplacementWordingTests.test_part_change_requires_deprecation_and_replacement_wording",
         "tests/test_releases.py::ReleaseTests.test_ingested_draft_does_not_change_published_search",
         "tests/test_releases.py::ReleaseTests.test_publish_compare_and_swap_and_noop_generation",
         "tests/test_releases.py::ReleaseTests.test_rollback_preserves_current_withdrawals_and_record_values",
@@ -153,6 +160,26 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "把正常换件（注明旧号停用、新号替代）误判成答错而误拦发布",
+      "test": "tests/test_regression.py::RegressionTests.test_acknowledged_part_swap_passes_and_answers_the_new_part"
+    },
+    {
+      "risk": "换圈号未注明停用替代、真改指或新版答不出却带着点开过的问法上线",
+      "test": "tests/test_regression.py::RegressionTests.test_repointed_credential_is_blocked"
+    },
+    {
+      "risk": "用搜索倒推答案，或把没点开过答复的问法算进回归样本",
+      "test": "tests/test_regression.py::RegressionTests.test_only_opened_queries_are_sampled"
+    },
+    {
+      "risk": "回归报告泄露维修台照着取件的圈号",
+      "test": "tests/test_regression.py::RegressionTests.test_report_names_box_and_credential_but_never_the_part_number"
+    },
+    {
+      "risk": "预览后晚到的点选记录或草稿变化没有在发布时被认出",
+      "test": "tests/test_regression.py::RegressionTests.test_late_opened_query_after_preview_changes_signature_and_blocks_stale_publish"
     }
   ]
 }

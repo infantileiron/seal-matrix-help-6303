@@ -22,6 +22,7 @@ def parser():
     search.add_argument("--observe", action="store_true")
     preview = commands.add_parser("preview", help="Preview a staged policy on a draft snapshot")
     preview.add_argument("input")
+    commands.add_parser("regression", help="Replay opened queries against the draft before release")
     for name in ("ingest", "stage", "publish", "rollback", "operate"):
         edit = commands.add_parser(name, help="Apply a versioned JSON change")
         edit.add_argument("input")

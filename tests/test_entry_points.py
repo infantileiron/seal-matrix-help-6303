@@ -73,6 +73,16 @@ class HttpTests(CatalogCase):
         status, _, _ = self.request("GET", "/v1/audit?after=1&after=2", PUBLISH_TOKEN)
         self.assertEqual(status, 400)
 
+    def test_regression_endpoint_replays_opened_queries_and_is_gated(self):
+        query, _ = nonempty_example()
+        self.request("POST", "/v1/search", VIEW_TOKEN, {"query": query, "observe": True})
+        status, _, _ = self.request("GET", "/v1/regression", VIEW_TOKEN)
+        self.assertEqual(status, 403)
+        status, _, body = self.request("GET", "/v1/regression", PUBLISH_TOKEN)
+        self.assertEqual(status, 200)
+        self.assertEqual(body["sampled"], 1)
+        self.assertEqual(body["cases"][0]["verdict"], "unchanged")
+
 
 class CliTests(CatalogCase):
     def run_cli(self, *args, input_json=None):

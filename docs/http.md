@@ -12,6 +12,7 @@
 | GET | /v1/deltas | after、ceiling、limit，游标页只含变更元数据 |
 | GET | /v1/releases | 版本、策略摘要和草稿状态 |
 | POST | /v1/preview | revision、可选 examples 数组 |
+| GET | /v1/regression | 回读点开过答复的问法，对比线上旧版与当前草稿 |
 | POST | /v1/ingest | 一个或多个具备 id 和单调 sequence 的 events |
 | POST | /v1/stage | policy 对象 |
 | POST | /v1/publish | revision、expected_generation、可选校验字段 |
